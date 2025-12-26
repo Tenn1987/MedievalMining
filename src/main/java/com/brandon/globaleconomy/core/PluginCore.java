@@ -14,6 +14,8 @@ import com.brandon.globaleconomy.economy.currencies.CurrencyManager;
 import com.brandon.globaleconomy.economy.currencies.ExchangeEngine;
 import com.brandon.globaleconomy.economy.impl.workers.WorkerManager;
 import com.brandon.globaleconomy.economy.impl.workers.WorkerFactory;
+import com.brandon.globaleconomy.economy.mpc.MpcBridge;
+import com.brandon.globaleconomy.economy.mpc.MpcWalletManager;
 import com.brandon.globaleconomy.economy.WalletManager;
 import com.brandon.globaleconomy.gui.MerchantTradeGUI;
 import com.brandon.globaleconomy.gui.MoneyChangerGUI;
@@ -80,6 +82,18 @@ public class PluginCore extends JavaPlugin {
         // === (1) Initialize Economy Components ===
         walletManager = new WalletManager();
 
+        MpcBridge hook = MpcBridge.tryHook();
+        if (hook != null) {
+            getLogger().info("[MedievalMining] Hooked into MultiPolarCurrency. Using MPC-backed wallets.");
+            this.walletManager = new MpcWalletManager(hook.walletService());
+
+            // optional: in case any code uses static instance later
+            WalletManager.setInstance(this.walletManager);
+        } else {
+            getLogger().info("[MedievalMining] MPC not found; using internal MM wallets.");
+            WalletManager.setInstance(this.walletManager);
+        }
+
 
         currencyManager = new CurrencyManager();
         MerchantTradeGUI.setCurrencyManager(currencyManager);
@@ -122,17 +136,11 @@ public class PluginCore extends JavaPlugin {
         getCommand("city").setExecutor(new CityCommand(cityManager, claimManager, dynmapManager, cityYamlLoader, currencyManager));
         getCommand("citysave").setExecutor(new CitySaveCommand(cityManager, cityYamlLoader));
         getCommand("cityreload").setExecutor(new CityReloadCommand(cityManager, cityYamlLoader, nameLoader, workerFactory));
-        getCommand("currency").setExecutor(new CurrencyCommand(currencyManager, cityManager));
 
-// Wallet-related commands
-        WalletCommand walletCommand = new WalletCommand(walletManager);
-        getCommand("wallet").setExecutor(walletCommand);
-        getCommand("wallet").setTabCompleter(walletCommand);
+
 
 // Other commands
         getCommand("citytreasury").setExecutor(new CityTreasuryCommand(cityManager));
-        getCommand("money").setExecutor(walletCommand); // Same WalletCommand as 'wallet'
-        getCommand("balance").setExecutor(walletCommand); // Same WalletCommand as 'wallet'
         getCommand("pay").setExecutor(new PayCommand(walletManager)); // Make sure PayCommand is implemented correctly
         getCommand("debugworkers").setExecutor(new WorkerDebugCommand());
         getCommand("merchantdebug").setExecutor(new MerchantDebugCommand());

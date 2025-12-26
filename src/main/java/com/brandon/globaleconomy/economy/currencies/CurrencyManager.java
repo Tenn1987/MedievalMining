@@ -1,33 +1,46 @@
 package com.brandon.globaleconomy.economy.currencies;
 
-import com.brandon.globaleconomy.economy.currencies.CurrencyManager;
-
 import org.bukkit.Material;
 
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Set;
 
+/**
+ * v60 policy:
+ * - CurrencyManager is metadata + value model access.
+ * - Player/city balances live in MPC (hooked via WalletManager/bridge elsewhere).
+ */
 public class CurrencyManager {
+
     private static CurrencyManager instance;
+
     public static CurrencyManager getInstance() {
         if (instance == null) {
             instance = new CurrencyManager();
         }
         return instance;
     }
-    
+
     private final Map<String, NationalCurrency> currencies = new HashMap<>();
     private final MetalPool metalPool = new MetalPool();
 
     public boolean createCurrency(String name, boolean metalBacked, String backingMaterial, double backingRatio) {
-        if (currencies.containsKey(name)) return false;
-        currencies.put(name, new NationalCurrency(name, metalBacked, backingMaterial, backingRatio));
+        String code = (name == null ? "UNK" : name.toUpperCase());
+        if (currencies.containsKey(code)) return false;
+        currencies.put(code, new NationalCurrency(code, metalBacked, backingMaterial, backingRatio));
         return true;
     }
 
     public NationalCurrency getCurrency(String name) {
-        return currencies.get(name);
+        if (name == null) return null;
+        return currencies.get(name.toUpperCase());
+    }
+
+    public NationalCurrency getOrCreateCurrency(String name) {
+        if (name == null) return null;
+        String code = name.toUpperCase();
+        return currencies.computeIfAbsent(code, k -> new NationalCurrency(k, false, null, 0.0));
     }
 
     public Set<String> getCurrencyCodes() {
@@ -35,11 +48,15 @@ public class CurrencyManager {
     }
 
     public boolean hasCurrency(String name) {
-        return currencies.containsKey(name);
+        if (name == null) return false;
+        return currencies.containsKey(name.toUpperCase());
     }
 
+    /**
+     * Legacy helper: creates a default fiat currency definition if missing.
+     */
     public void addCurrency(String name) {
-        createCurrency(name, false, null, 0.0); // Default values for non-metal-backed currency
+        getOrCreateCurrency(name);
     }
 
     public MetalPool getMetalPool() {
@@ -50,34 +67,43 @@ public class CurrencyManager {
         return currencies;
     }
 
+    /**
+     * Value derived from MetalPool backing model (metadata/math only).
+     */
     public double getValue(String code) {
-        NationalCurrency currency = currencies.get(code);
-        if (currency == null) return 0.0;
+        NationalCurrency currency = getCurrency(code);
+        if (currency == null) return 1.0;
         return currency.getValue(metalPool);
     }
-
 
     public double getExchangeRate(String from, String to) {
         double fromVal = getValue(from);
         double toVal = getValue(to);
+        if (toVal <= 0) return 1.0;
         return fromVal / toVal;
     }
 
     public String formatExchange(String from, String to) {
         double rate = getExchangeRate(from, to);
-        return String.format("1 %s = %.2f %s", from, rate, to);
+        return String.format("1 %s = %.2f %s", (from == null ? "UNK" : from), rate, (to == null ? "UNK" : to));
     }
 
     public Map<String, Double> getAllRates(String base) {
         Map<String, Double> result = new HashMap<>();
         double baseVal = getValue(base);
         for (Map.Entry<String, NationalCurrency> entry : currencies.entrySet()) {
-            result.put(entry.getKey(), baseVal / entry.getValue().getValue(metalPool));
+            double v = entry.getValue().getValue(metalPool);
+            result.put(entry.getKey(), v <= 0 ? 1.0 : (baseVal / v));
         }
         return result;
     }
 
+    /**
+     * Optional refresh hook if you maintain global backing snapshots somewhere.
+     * Still metadata/math only.
+     */
     public void refreshCurrencyValues(Map<String, Integer> globalBackings) {
+        if (globalBackings == null) return;
         for (NationalCurrency currency : currencies.values()) {
             if (currency.isMetalBacked()) {
                 int backingAmount = globalBackings.getOrDefault(currency.getBackingMaterial(), 0);
@@ -85,18 +111,21 @@ public class CurrencyManager {
             }
         }
     }
+
+    /**
+     * Used for physical item look/feel (coin material).
+     */
     public Material getCurrencyMaterial(String currencyCode) {
-        NationalCurrency currency = currencies.get(currencyCode);
+        NationalCurrency currency = getCurrency(currencyCode);
         if (currency == null) return Material.IRON_INGOT;
 
         String backing = currency.getBackingMaterial();
         if (backing == null) return Material.IRON_INGOT;
 
         try {
-            return Material.valueOf(backing.toUpperCase()); // e.g., "gold" → GOLD
+            return Material.valueOf(backing.toUpperCase());
         } catch (IllegalArgumentException e) {
             return Material.IRON_INGOT;
         }
     }
-
 }

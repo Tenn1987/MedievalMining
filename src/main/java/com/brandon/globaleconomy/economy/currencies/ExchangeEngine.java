@@ -2,6 +2,11 @@ package com.brandon.globaleconomy.economy.currencies;
 
 import com.brandon.globaleconomy.core.PluginCore;
 
+/**
+ * v60 policy:
+ * - ExchangeEngine does conversion math & ensures currencies exist in rate tables.
+ * - It does NOT execute deposits/withdraws (MPC hook handles that elsewhere).
+ */
 public class ExchangeEngine {
 
     private final ExchangeRateManager exchangeRateManager = ExchangeRateManager.getInstance();
@@ -18,21 +23,32 @@ public class ExchangeEngine {
         return amount * getRate(from, to);
     }
 
+    /**
+     * Ensures this currency exists in ExchangeRateManager's local rate table.
+     * This is rate-state only, not a ledger.
+     */
     public void addCurrency(String currency) {
-        NationalCurrency nationalCurrency = PluginCore.getInstance().getCurrencyManager().getCurrency(currency);
+        if (currency == null) return;
+
+        NationalCurrency nationalCurrency = PluginCore.getInstance()
+                .getCurrencyManager()
+                .getCurrency(currency);
+
         if (nationalCurrency == null) return;
 
         String code = nationalCurrency.getName();
-        double value = nationalCurrency.isMetalBacked()
-                ? nationalCurrency.getBackingRatio() // or a calculated value
+
+        // initialValue is just a seed; rates can be recalculated later
+        double initialValue = nationalCurrency.isMetalBacked()
+                ? Math.max(0.0001, nationalCurrency.getBackingRatio())
                 : 1.0;
+
         String backingMaterial = nationalCurrency.getBackingMaterial() != null
                 ? nationalCurrency.getBackingMaterial()
                 : "FIAT";
 
-        if (!ExchangeRateManager.getInstance().getAllRates(code).containsKey(code)) {
-            ExchangeRateManager.getInstance().registerCurrency(code, value, backingMaterial);
+        if (!exchangeRateManager.hasCurrency(code)) {
+            exchangeRateManager.registerCurrency(code, initialValue, backingMaterial);
         }
     }
-
 }
