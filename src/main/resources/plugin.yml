@@ -1,50 +1,101 @@
 name: MedievalMining
-version: 0.0.058
+version: 0.0.060
 main: com.brandon.globaleconomy.core.PluginCore
-api-version: 1.19
+api-version: '1.21'
+author: BrandonHilliard
+website: https://hilliard-it.com
+
+softdepend:
+  - Vault
+  - Citizens
+  - dynmap
+
 commands:
+  mm:
+    description: Core command for MedievalMining plugin
+    usage: /mm <city|nation|treasury|market|help>
+    permission: mm.command
+    aliases: [medieval, mining]
+
   balance:
     description: Shows your wallet balances
     usage: /balance
+
   city:
     description: Manage your cities
     usage: /city <create|delete>
+
   citysave:
     description: Saves all cities to disk
     usage: /citysave
     permission: medievalmining.admin
+
   cityreload:
     description: Reloads all cities from disk
     usage: /cityreload
     permission: medievalmining.admin
+
   citytreasury:
     description: View city-held currency balances.
-    usage: /<command>
+    usage: /citytreasury
+
   currency:
     description: Manage currencies (create, list, info)
     usage: /currency <create|list|info>
+
   debugworkers:
     description: Checks NPCs for WorkerTrait and valid Worker assignment
     usage: /debugworkers
     permission: globaleco.debug
+
   economy:
     description: Economy administration commands
     usage: /economy <subcommand>
+
   merchantdebug:
     description: Diagnose why merchants are not selling
     usage: /merchantdebug
     permission: globaleco.debug
+
   money:
     description: Shows your wallet balances
     usage: /money
+
   pay:
     description: Send money to another player
     usage: /pay <player> <amount> [currency]
+
   wallet:
     description: Manage your wallet
     usage: /wallet <give> <player> <currency> <amount>
     permission: globaleco.wallet.admin
+
   worker:
     description: Manage workers in a city
     usage: /worker <list|add|remove|info> [city] [workerType] [workerName]
-softdepend: [dynmap, Citizens]
+
+permissions:
+  mm.*:
+    description: All MedievalMining permissions
+    default: op
+    children:
+      mm.command: true
+      mm.city: true
+      mm.nation: true
+      mm.market: true
+
+  mm.command:
+    description: Allows use of the /mm command
+    default: op
+
+  mm.city:
+    description: Access to city management via /mm city
+    default: op
+
+  mm.nation:
+    description: Access to nation management via /mm nation
+    default: op
+
+  mm.market:
+    description: Access to market management via /mm market
+    default: op

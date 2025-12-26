@@ -1,97 +1,80 @@
-# MedievalMining
+    <groupId>org.example</groupId>
+    <artifactId>MedievalMining</artifactId>
+    <version>0.0.058-SNAPSHOT</version>
 
-**MedievalMining** is a custom Minecraft plugin that simulates historical city economies, NPC labor systems,
-and trade networks inspired by 1500s world powers.
+    <properties>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+        <spigot.version>1.21.5-R0.1-SNAPSHOT</spigot.version>
+    </properties>
 
----
+    <repositories>
+        <repository>
+            <id>papermc-repo</id>
+            <url>https://repo.papermc.io/repository/maven-public/</url>
+        </repository>
+        <repository>
+            <id>citizens-repo</id>
+            <url>https://maven.citizensnpcs.co/repo</url>
+        </repository>
+        <repository>
+            <id>spigot-repo</id>
+            <url>https://hub.spigotmc.org/nexus/content/repositories/snapshots/</url>
+        </repository>
+    </repositories>
 
-## 🌍 Vision
+    <dependencies>
+        <!-- Spigot API -->
+        <dependency>
+            <groupId>org.spigotmc</groupId>
+            <artifactId>spigot-api</artifactId>
+            <version>${spigot.version}</version>
+            <scope>provided</scope>
+        </dependency>
 
-This plugin is part of a long-term portfolio project by Brandon Hilliard, a WGU Network & Security student.
-It serves as a sandbox for exploring game logic, Java development, server-side performance tuning,
-and economic modeling in multiplayer environments.
+        <!-- dynmap -->
+        <dependency>
+            <groupId>org.dynmap</groupId>
+            <artifactId>dynmap-api</artifactId>
+            <version>3.7-beta-9</version>
+            <scope>provided</scope>
+        </dependency>
 
----
+        <!-- snakeyaml -->
+        <dependency>
+            <groupId>org.yaml</groupId>
+            <artifactId>snakeyaml</artifactId>
+            <version>2.2</version>
+        </dependency>
 
-## 🔧 Features
+        <!-- Vault API -->
+        <dependency>
+            <groupId>net.milkbowl.vault</groupId>
+            <artifactId>VaultAPI</artifactId>
+            <version>1.7</version>
+            <scope>provided</scope>
+        </dependency>
 
-### 🏰 City & Nation System
-- Auto-generates historical cities (e.g., London, Paris, Istanbul)
-- Supports custom nations with unique currencies
+        <!-- Citizens API -->
+        <dependency>
+            <groupId>net.citizensnpcs</groupId>
+            <artifactId>citizensapi</artifactId>
+            <version>2.0.39-SNAPSHOT</version>
+            <scope>provided</scope>
+        </dependency>
 
-### 👷 NPC Worker System
-- Role-based AI workers: Farmer, Miner, Guard, Merchant, Builder, Caravaner
-- Economchat gpt
-- ic production based on resources and supply/demand
-- NPCs interact with city inventories and treasuries
+    </dependencies>
 
-### 🪙 Dynamic Economy
-- Commodity pricing adapts to inventory levels
-- Support for physical and virtual currencies
-- Currency adoption/enforcement for client cities
-
-### 📦 Market System
-- Chest-based NPC shops and trade chests
-- Dynamic signage for shop pricing
-- Merchant and Caravaner NPCs travel/trade autonomously
-
-### 🧱 City Management
-- Chunk claiming and protection
-- Custom banners and naming
-- Treasury tracking and taxation logic
-
----
-
-## 🚀 Getting Started
-
-1. Install on a Minecraft server (Spigot or Paper 1.20+)
-2. Place the plugin `.jar` in the `/plugins` folder
-3. Install dependencies:
-  - [Vault](https://www.spigotmc.org/resources/vault.34315/)
-  - [Citizens2](https://github.com/CitizensDev/Citizens2)
-  - [Dynmap (optional)](https://github.com/webbukkit/dynmap)
-4. Start the server and use `/city create` to begin
-
----
-
-## 🧪 In Progress
-- AI faction behavior for diplomacy and warfare
-- Job re-assignment and unemployment tracking
-- GUI interfaces for city and treasury stats
-- Player empires with capital-controlled economies
-
----
-
-## 📂 File Structure
-
-```
-src/main/java/com/brandon/...    → Core plugin logic
-libs/                           → Plugin dependencies
-resourcepack/                   → Optional coin textures
-```
-
----
-
-## 🛠️ Requirements
-
-- Minecraft 1.20+
-- Java 17+
-- Citizens2, Vault
-- Dynmap (optional)
-
----
-
-## 🧑 Author
-
-**Brandon Hilliard**  
-Veteran, father, and aspiring network engineer  
-Email: brandon.hilliard@yahoo.com  
-LinkedIn: [Brandon Hilliard](https://www.linkedin.com/in/brandon-hilliard-loto-missouri)  
-GitHub: [Tenn1987](https://github.com/Tenn1987)
-
----
-
-## 📜 License
-
-MIT License. Use freely. Attribution appreciated for forks or public deployments.
-
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-compiler-plugin</artifactId>
+                <version>3.8.1</version>
+                <configuration>
+                    <source>21</source>
+                    <target>21</target>
+                    <compilerArgs>--enable-preview</compilerArgs>
+                </configuration>
+            </plugin>
+        </plugins>
+    </build>

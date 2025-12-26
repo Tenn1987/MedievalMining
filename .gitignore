@@ -1,38 +1,71 @@
-target/
-!.mvn/wrapper/maven-wrapper.jar
-!**/src/main/**/target/
-!**/src/test/**/target/
+# =========================
+# OS junk
+# =========================
+.DS_Store
+Thumbs.db
 
-### IntelliJ IDEA ###
-.idea/modules.xml
-.idea/jarRepositories.xml
-.idea/compiler.xml
-.idea/libraries/
-*.iws
+# =========================
+# IntelliJ IDEA
+# =========================
+.idea/
 *.iml
 *.ipr
+*.iws
+out/
 
-### Eclipse ###
-.apt_generated
-.classpath
-.factorypath
-.project
-.settings
-.springBeans
-.sts4-cache
+# =========================
+# Maven / Java
+# =========================
+target/
+*.log
 
-### NetBeans ###
-/nbproject/private/
-/nbbuild/
-/dist/
-/nbdist/
-/.nb-gradle/
+# =========================
+# Gradle (if ever used)
+# =========================
+.gradle/
 build/
-!**/src/main/**/build/
-!**/src/test/**/build/
 
-### VS Code ###
-.vscode/
+# =========================
+# Minecraft / Spigot
+# =========================
+run/
+logs/
+crash-reports/
+world/
+world_nether/
+world_the_end/
 
-### Mac OS ###
-.DS_Store
+# =========================
+# Plugin runtime data
+# =========================
+plugins/
+plugins/**/data/
+plugins/**/playerdata/
+plugins/**/cache/
+
+# =========================
+# Config & secrets (adjust if needed)
+# =========================
+*.env
+*.key
+*.pem
+secrets.yml
+
+# =========================
+# Backup / temp
+# =========================
+*.bak
+*.tmp
+*.old
+*.swp
+
+# =========================
+# Allow important files
+# =========================
+!src/
+!pom.xml
+!README.md
+!LICENSE
+# Minecraft server runtime
+server/
+run/
