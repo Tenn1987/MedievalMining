@@ -72,7 +72,8 @@ public class PluginCore extends JavaPlugin {
         workerManager = WorkerManager.getInstance();
         workerFactory = new WorkerFactory();
 
-        NameLoader nameLoader = new NameLoader(dataFolder);
+        NameLoader nameLoader = new NameLoader(this);
+
 
         // (1) Initialize economy: WalletManager (hook to MPC if present)
         walletManager = new WalletManager();
